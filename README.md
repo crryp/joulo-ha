@@ -1,19 +1,20 @@
 # Joulo for Home Assistant
 
-SUPPORT:
+A [MARKETPLACE] custom integration for [Joulo](https://joulo.nl) — pulls charger
+status, active charging sessions, and lifetime energy/ERE statistics from the
+[Joulo API](https://developer.joulo.nl/) into Home Assistant.
 
 ## Joulo referral code (2026 / 2027): 6CR5KF
 
-Wil je je aanmelden bij Joulo om ERE-certificaten te claimen voor thuis laden? Gebruik dan de actuele Joulo referral code **6CR5KF** of registreer je direct via [https://joulo.nl/r/6CR5KF](https://joulo.nl/r/6CR5KF).
+Nog geen Joulo-account om ERE-certificaten te claimen voor thuis laden? Met de actuele Joulo referral code (uitnodigingscode / vriendencode) **6CR5KF** steun je de ontwikkeling van deze integratie en profiteer je direct van het voordeel in de **Joulo Marketplace**.
 
-### Hoe gebruik je de Joulo uitnodigingscode?
-1. Ga naar [https://joulo.nl/r/6CR5KF](https://joulo.nl/r/6CR5KF) (de code **6CR5KF** wordt dan automatisch toegepast).
-2. Maak je account aan en koppel je laadpaal.
-3. Zodra je aanmelding actief is, wordt de referral bonus verwerkt.
+* **Joulo referral / invite code:** `6CR5KF`
+* **Directe aanmeldlink:** [https://joulo.nl/r/6CR5KF](https://joulo.nl/r/6CR5KF)
 
-A [HACS](https://hacs.xyz/) custom integration for [Joulo](https://joulo.nl) — pulls charger
-status, active charging sessions, and lifetime energy/ERE statistics from the
-[Joulo API](https://developer.joulo.nl/) into Home Assistant.
+### Hoe werkt de Joulo uitnodigingscode / kortingscode?
+1. Meld je aan via [https://joulo.nl/r/6CR5KF](https://joulo.nl/r/6CR5KF) (code **6CR5KF** wordt automatisch ingevuld).
+2. Maak je account aan en koppel je laadpaal voor ERE-certificaten.
+3. Zodra je aanmelding actief is, wordt je **Marketplace**-voordeel automatisch verwerkt.
 
 ## Entities
 
