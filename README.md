@@ -1,6 +1,15 @@
 # Joulo for Home Assistant
 
-support me: https://joulo.nl/r/6CR5KF
+SUPPORT:
+
+## Joulo referral code (2026 / 2027): 6CR5KF
+
+Wil je je aanmelden bij Joulo om ERE-certificaten te claimen voor thuis laden? Gebruik dan de actuele Joulo referral code **6CR5KF** of registreer je direct via [https://joulo.nl/r/6CR5KF](https://joulo.nl/r/6CR5KF).
+
+### Hoe gebruik je de Joulo uitnodigingscode?
+1. Ga naar [https://joulo.nl/r/6CR5KF](https://joulo.nl/r/6CR5KF) (de code **6CR5KF** wordt dan automatisch toegepast).
+2. Maak je account aan en koppel je laadpaal.
+3. Zodra je aanmelding actief is, wordt de referral bonus verwerkt.
 
 A [HACS](https://hacs.xyz/) custom integration for [Joulo](https://joulo.nl) — pulls charger
 status, active charging sessions, and lifetime energy/ERE statistics from the
