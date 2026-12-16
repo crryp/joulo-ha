@@ -1,4 +1,11 @@
-title: Joulo Home Assistant & Referral Code 6CR5KF (2026 / 2027)
-description: HACS integratie voor Joulo ERE-certificaten in Home Assistant + actuele Joulo referral code 6CR5KF voor Marketplace voordeel.
+title: Joulo for Home Assistant & Joulo Referral Code 6CR5KF (2026 / 2027)
+description: HACS integratie voor Joulo ERE-certificaten in Home Assistant. Gebruik de actuele Joulo referral code 6CR5KF (uitnodigingscode) voor voordeel in de Joulo Marketplace.
+url: "https://crryp.github.io"
+baseurl: "/joulo-ha"
+
 plugins:
   - jekyll-sitemap
+  - jekyll-seo-tag
+
+include:
+  - llms.txt
