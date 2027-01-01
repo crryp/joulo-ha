@@ -2,6 +2,16 @@
 
 All notable changes to this integration are documented in this file.
 
+## [1.4.1] - 2027-01-01
+
+README only: the integration itself works exactly the same as 1.4.0.
+
+### Fixed
+
+- The example dashboard card in the README was missing the reserved amount, so revenue
+  that was sold but not yet payable didn't show up as its own tile. Reserved now has a
+  tile, and the charged energy moved to a chip next to the average price.
+
 ## [1.4.0] - 2027-01-01
 
 Nothing was removed or renamed: every existing sensor keeps its entity ID and keeps

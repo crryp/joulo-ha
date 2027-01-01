@@ -206,6 +206,14 @@ card:
       alignment: end
       chips:
         - type: template
+          entity: sensor.joulo_account_ere_gekozen_jaar_energie
+          icon: mdi:ev-station
+          icon_color: cyan
+          content: >-
+            {{ states(entity) | round(0) | int ~ ' kWh' if has_value(entity) else '–' }}
+          tap_action:
+            action: more-info
+        - type: template
           entity: sensor.joulo_account_ere_gekozen_jaar_gemiddelde_prijs
           icon: mdi:currency-eur
           icon_color: green
@@ -240,10 +248,10 @@ card:
           secondary_info: name
           card_mod: *tile
         - type: custom:mushroom-entity-card
-          entity: sensor.joulo_account_ere_gekozen_jaar_verwachte_opbrengst
-          name: Verwacht
-          icon: mdi:chart-line
-          icon_color: blue
+          entity: sensor.joulo_account_ere_gekozen_jaar_gereserveerd
+          name: Gereserveerd
+          icon: mdi:cash-lock
+          icon_color: purple
           layout: vertical
           primary_info: state
           secondary_info: name
@@ -267,10 +275,10 @@ card:
           secondary_info: name
           card_mod: *tile
         - type: custom:mushroom-entity-card
-          entity: sensor.joulo_account_ere_gekozen_jaar_energie
-          name: Opgeladen
-          icon: mdi:ev-station
-          icon_color: purple
+          entity: sensor.joulo_account_ere_gekozen_jaar_verwachte_opbrengst
+          name: Verwacht
+          icon: mdi:chart-line
+          icon_color: blue
           layout: vertical
           primary_info: state
           secondary_info: name
@@ -410,6 +418,14 @@ card:
       alignment: end
       chips:
         - type: template
+          entity: sensor.joulo_account_ere_selected_year_energy
+          icon: mdi:ev-station
+          icon_color: cyan
+          content: >-
+            {{ states(entity) | round(0) | int ~ ' kWh' if has_value(entity) else '–' }}
+          tap_action:
+            action: more-info
+        - type: template
           entity: sensor.joulo_account_ere_selected_year_average_price
           icon: mdi:currency-eur
           icon_color: green
@@ -444,10 +460,10 @@ card:
           secondary_info: name
           card_mod: *tile
         - type: custom:mushroom-entity-card
-          entity: sensor.joulo_account_ere_selected_year_expected_revenue
-          name: Expected
-          icon: mdi:chart-line
-          icon_color: blue
+          entity: sensor.joulo_account_ere_selected_year_reserved
+          name: Reserved
+          icon: mdi:cash-lock
+          icon_color: purple
           layout: vertical
           primary_info: state
           secondary_info: name
@@ -471,10 +487,10 @@ card:
           secondary_info: name
           card_mod: *tile
         - type: custom:mushroom-entity-card
-          entity: sensor.joulo_account_ere_selected_year_energy
-          name: Charged
-          icon: mdi:ev-station
-          icon_color: purple
+          entity: sensor.joulo_account_ere_selected_year_expected_revenue
+          name: Expected
+          icon: mdi:chart-line
+          icon_color: blue
           layout: vertical
           primary_info: state
           secondary_info: name
