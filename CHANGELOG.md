@@ -2,6 +2,38 @@
 
 All notable changes to this integration are documented in this file.
 
+## [1.4.0] - 2027-01-01
+
+Nothing was removed or renamed: every existing sensor keeps its entity ID and keeps
+showing the current ERE year. To browse years on your dashboard, see the example card
+in the README.
+
+### Added
+
+- Browse previous ERE years. Joulo's figures start again at zero on January 1st; the
+  new `ere_year` select lets you look back at earlier years, from 2026 on.
+- Ten `ere_selected_year_*` sensors that follow that select: paid out, payable,
+  reserved, unsold, in review, expected revenue, average price, platform fee, energy
+  and credits. The credits sensor carries a per-month breakdown in its `months`
+  attribute. They're meant for dashboards and are left out of long-term statistics;
+  keep using the existing `ere_*` sensors for automations and statistics.
+- New example dashboard card in the README with year browsing and ERE per month.
+
+### Fixed
+
+- `total_energy`, `total_ere_credits` and `total_sessions` now use state class `total`
+  instead of `total_increasing`. These totals drop when Joulo voids a session, and
+  Home Assistant could take a large drop for a meter reset and count too much in
+  long-term statistics. Values, entity IDs and history stay as they are; statistics
+  that were already counted wrong aren't corrected.
+
+## [1.3.0] - 2026-10-21
+
+### Added
+
+- Reauthentication: when the Joulo API rejects the stored token (revoked or expired),
+  Home Assistant now asks for a new one instead of only logging errors.
+
 ## [1.2.0] - 2026-09-15
 
 ### Added

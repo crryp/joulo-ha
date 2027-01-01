@@ -22,4 +22,5 @@ async def async_get_config_entry_diagnostics(
         "chargers": runtime_data.chargers_coordinator.data,
         "energy": runtime_data.energy_coordinator.data,
         "ere_position": runtime_data.ere_position_coordinator.data,
+        "ere_selected_year": runtime_data.selected_year_coordinator.data,
     }

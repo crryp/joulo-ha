@@ -10,6 +10,7 @@ from .coordinator import (
     JouloChargersCoordinator,
     JouloEnergyCoordinator,
     JouloErePositionCoordinator,
+    JouloSelectedYearCoordinator,
     JouloSessionsCoordinator,
 )
 
@@ -133,6 +134,22 @@ class JouloErePositionEntity(CoordinatorEntity[JouloErePositionCoordinator]):
 
     def __init__(
         self, coordinator: JouloErePositionCoordinator, entry: ConfigEntry
+    ) -> None:
+        super().__init__(coordinator)
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            name="Joulo account",
+            manufacturer=MANUFACTURER,
+        )
+
+
+class JouloSelectedYearEntity(CoordinatorEntity[JouloSelectedYearCoordinator]):
+    """Base entity for the account-wide figures of the selected ERE year."""
+
+    _attr_has_entity_name = True
+
+    def __init__(
+        self, coordinator: JouloSelectedYearCoordinator, entry: ConfigEntry
     ) -> None:
         super().__init__(coordinator)
         self._attr_device_info = DeviceInfo(

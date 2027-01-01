@@ -26,10 +26,11 @@ from .coordinator import (
     JouloChargersCoordinator,
     JouloEnergyCoordinator,
     JouloErePositionCoordinator,
+    JouloSelectedYearCoordinator,
     JouloSessionsCoordinator,
 )
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.SELECT]
 
 
 @dataclass
@@ -41,6 +42,7 @@ class JouloRuntimeData:
     energy_coordinator: JouloEnergyCoordinator
     ere_position_coordinator: JouloErePositionCoordinator
     sessions_coordinator: JouloSessionsCoordinator
+    selected_year_coordinator: JouloSelectedYearCoordinator
 
 
 JouloConfigEntry = ConfigEntry[JouloRuntimeData]
@@ -121,12 +123,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: JouloConfigEntry) -> boo
 
     await sessions_coordinator.async_config_entry_first_refresh()
 
+    selected_year_coordinator = JouloSelectedYearCoordinator(
+        hass,
+        client,
+        ere_position_coordinator,
+        ere_position_coordinator.update_interval,
+    )
+    # Deliberately not async_config_entry_first_refresh: that would fail the
+    # whole setup when only the selected-year data can't be fetched.
+    await selected_year_coordinator.async_refresh()
+    entry.async_on_unload(
+        ere_position_coordinator.async_add_listener(
+            selected_year_coordinator.async_handle_ere_position_update
+        )
+    )
+
     entry.runtime_data = JouloRuntimeData(
         client=client,
         chargers_coordinator=chargers_coordinator,
         energy_coordinator=energy_coordinator,
         ere_position_coordinator=ere_position_coordinator,
         sessions_coordinator=sessions_coordinator,
+        selected_year_coordinator=selected_year_coordinator,
     )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

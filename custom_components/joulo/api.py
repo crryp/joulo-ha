@@ -34,13 +34,27 @@ class JouloApiClient:
         data = await self._request("GET", "/chargers")
         return data.get("chargers", [])
 
-    async def async_get_energy(self) -> dict[str, Any]:
-        """Return lifetime + monthly energy statistics."""
-        return await self._request("GET", "/energy")
+    async def async_get_energy(
+        self, *, from_month: str | None = None, to_month: str | None = None
+    ) -> dict[str, Any]:
+        """Return lifetime + monthly energy statistics.
 
-    async def async_get_ere_position(self) -> dict[str, Any]:
-        """Return the account's ERE reserve/sell/forecast position (euro-denominated)."""
-        return await self._request("GET", "/ere-position")
+        With from_month/to_month ("YYYY-MM"), `months` only holds that period.
+        """
+        params: dict[str, Any] = {}
+        if from_month is not None:
+            params["from"] = from_month
+        if to_month is not None:
+            params["to"] = to_month
+        return await self._request("GET", "/energy", params=params or None)
+
+    async def async_get_ere_position(self, *, year: int | None = None) -> dict[str, Any]:
+        """Return the account's ERE reserve/sell/forecast position (euro-denominated).
+
+        Without a year, Joulo returns the current calendar year.
+        """
+        params = {"year": year} if year is not None else None
+        return await self._request("GET", "/ere-position", params=params)
 
     async def async_get_sessions(
         self,

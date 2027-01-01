@@ -144,12 +144,52 @@
       },
       "ere_current_quarter_realized": {
         "name": "ERE current quarter realized revenue"
+      },
+      "ere_selected_year_paid": {
+        "name": "ERE selected year paid out"
+      },
+      "ere_selected_year_payable": {
+        "name": "ERE selected year payable"
+      },
+      "ere_selected_year_reserved": {
+        "name": "ERE selected year reserved"
+      },
+      "ere_selected_year_unsold": {
+        "name": "ERE selected year unsold"
+      },
+      "ere_selected_year_pending": {
+        "name": "ERE selected year in review"
+      },
+      "ere_selected_year_expected": {
+        "name": "ERE selected year expected revenue"
+      },
+      "ere_selected_year_avg_price": {
+        "name": "ERE selected year average price"
+      },
+      "ere_selected_year_fee_pct": {
+        "name": "ERE selected year platform fee"
+      },
+      "ere_selected_year_energy": {
+        "name": "ERE selected year energy"
+      },
+      "ere_selected_year_credits": {
+        "name": "ERE selected year credits"
       }
     },
     "binary_sensor": {
       "is_charging": {
         "name": "Charging"
       }
+    },
+    "select": {
+      "ere_year": {
+        "name": "ERE year"
+      }
+    }
+  },
+  "exceptions": {
+    "year_fetch_failed": {
+      "message": "Could not fetch the ERE figures of {year} from Joulo. The selection was not changed."
     }
   }
 }

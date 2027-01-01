@@ -23,6 +23,7 @@ from .entity import (
     JouloChargerEntity,
     JouloChargerSessionEntity,
     JouloErePositionEntity,
+    JouloSelectedYearEntity,
 )
 
 EUR_PER_ERE = "EUR/ERE"
@@ -45,6 +46,14 @@ class JouloAccountSensorDescription(SensorEntityDescription):
 @dataclass(frozen=True, kw_only=True)
 class JouloErePositionSensorDescription(SensorEntityDescription):
     """Describes a Joulo ERE position sensor."""
+
+    value_fn: Callable[[dict[str, Any]], Any]
+    extra_attrs_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class JouloSelectedYearSensorDescription(SensorEntityDescription):
+    """Describes a sensor that follows the selected ERE year."""
 
     value_fn: Callable[[dict[str, Any]], Any]
     extra_attrs_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None
@@ -87,26 +96,29 @@ CHARGER_SENSORS: tuple[JouloChargerSensorDescription, ...] = (
     ),
 )
 
+# Lifetime totals, but not total_increasing: they drop when Joulo voids a session,
+# and Home Assistant takes a large drop in a total_increasing sensor for a meter
+# reset, which would count everything before it twice in long-term statistics.
 ACCOUNT_SENSORS: tuple[JouloAccountSensorDescription, ...] = (
     JouloAccountSensorDescription(
         key="total_energy",
         translation_key="total_energy",
         device_class=SensorDeviceClass.ENERGY,
-        state_class=SensorStateClass.TOTAL_INCREASING,
+        state_class=SensorStateClass.TOTAL,
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         value_fn=lambda energy: energy.get("total_kwh"),
     ),
     JouloAccountSensorDescription(
         key="total_ere_credits",
         translation_key="total_ere_credits",
-        state_class=SensorStateClass.TOTAL_INCREASING,
+        state_class=SensorStateClass.TOTAL,
         native_unit_of_measurement="credits",
         value_fn=lambda energy: energy.get("total_ere_credits"),
     ),
     JouloAccountSensorDescription(
         key="total_sessions",
         translation_key="total_sessions",
-        state_class=SensorStateClass.TOTAL_INCREASING,
+        state_class=SensorStateClass.TOTAL,
         native_unit_of_measurement="sessions",
         value_fn=lambda energy: energy.get("total_sessions"),
     ),
@@ -315,6 +327,89 @@ ERE_POSITION_SENSORS: tuple[JouloErePositionSensorDescription, ...] = (
 )
 
 
+def _sum_months(data: dict[str, Any], key: str) -> float:
+    """Add up one figure over all months of the selected year."""
+    return round(sum(month[key] for month in data["months"]), 2)
+
+
+# These follow the "ERE year" select, so they jump whenever someone browses to
+# another year. That's why none of them has a state_class: long-term statistics
+# of a value that switches between years would be meaningless. The ERE_POSITION_SENSORS
+# above are the ones to use for statistics and automations.
+SELECTED_YEAR_SENSORS: tuple[JouloSelectedYearSensorDescription, ...] = (
+    JouloSelectedYearSensorDescription(
+        key="ere_selected_year_paid",
+        translation_key="ere_selected_year_paid",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement="EUR",
+        value_fn=lambda data: (data["position"].get("paid") or {}).get("net_eur"),
+    ),
+    JouloSelectedYearSensorDescription(
+        key="ere_selected_year_payable",
+        translation_key="ere_selected_year_payable",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement="EUR",
+        value_fn=lambda data: (data["position"].get("payable") or {}).get("net_eur"),
+    ),
+    JouloSelectedYearSensorDescription(
+        key="ere_selected_year_reserved",
+        translation_key="ere_selected_year_reserved",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement="EUR",
+        value_fn=lambda data: (data["position"].get("reserved") or {}).get("net_eur"),
+    ),
+    JouloSelectedYearSensorDescription(
+        key="ere_selected_year_unsold",
+        translation_key="ere_selected_year_unsold",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement="EUR",
+        value_fn=lambda data: (data["position"].get("unsold") or {}).get(
+            "ytd_forecast_net_eur"
+        ),
+    ),
+    JouloSelectedYearSensorDescription(
+        key="ere_selected_year_pending",
+        translation_key="ere_selected_year_pending",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement="EUR",
+        value_fn=lambda data: data["position"].get("pending_forecast_net_eur"),
+    ),
+    JouloSelectedYearSensorDescription(
+        key="ere_selected_year_expected",
+        translation_key="ere_selected_year_expected",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement="EUR",
+        value_fn=lambda data: data["position"].get("ytd_expected_eur"),
+    ),
+    JouloSelectedYearSensorDescription(
+        key="ere_selected_year_avg_price",
+        translation_key="ere_selected_year_avg_price",
+        native_unit_of_measurement=EUR_PER_ERE,
+        value_fn=lambda data: data["position"].get("realized_avg_price"),
+    ),
+    JouloSelectedYearSensorDescription(
+        key="ere_selected_year_fee_pct",
+        translation_key="ere_selected_year_fee_pct",
+        native_unit_of_measurement="%",
+        value_fn=lambda data: data["position"].get("effective_fee_pct"),
+    ),
+    JouloSelectedYearSensorDescription(
+        key="ere_selected_year_energy",
+        translation_key="ere_selected_year_energy",
+        device_class=SensorDeviceClass.ENERGY,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        value_fn=lambda data: _sum_months(data, "kwh"),
+    ),
+    JouloSelectedYearSensorDescription(
+        key="ere_selected_year_credits",
+        translation_key="ere_selected_year_credits",
+        native_unit_of_measurement="credits",
+        value_fn=lambda data: _sum_months(data, "ere_credits"),
+        extra_attrs_fn=lambda data: {"year": data["year"], "months": data["months"]},
+    ),
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: JouloConfigEntry,
@@ -333,6 +428,11 @@ async def async_setup_entry(
     ] + [
         JouloErePositionSensor(ere_position_coordinator, entry, description)
         for description in ERE_POSITION_SENSORS
+    ] + [
+        JouloSelectedYearSensor(
+            runtime_data.selected_year_coordinator, entry, description
+        )
+        for description in SELECTED_YEAR_SENSORS
     ]
 
     known_charger_ids: set[str] = set()
@@ -514,5 +614,39 @@ class JouloErePositionSensor(JouloErePositionEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         if self.entity_description.extra_attrs_fn is None:
+            return None
+        return self.entity_description.extra_attrs_fn(self.coordinator.data)
+
+
+class JouloSelectedYearSensor(JouloSelectedYearEntity, SensorEntity):
+    """A sensor showing one figure of the selected ERE year."""
+
+    entity_description: JouloSelectedYearSensorDescription
+    # Only there to draw a chart from; no need to store it with every state.
+    _unrecorded_attributes = frozenset({"months"})
+
+    def __init__(
+        self,
+        coordinator,
+        entry: JouloConfigEntry,
+        description: JouloSelectedYearSensorDescription,
+    ) -> None:
+        super().__init__(coordinator, entry)
+        self.entity_description = description
+        self._attr_unique_id = f"{entry.entry_id}_{description.key}"
+
+    @property
+    def available(self) -> bool:
+        return super().available and bool(self.coordinator.data)
+
+    @property
+    def native_value(self) -> Any:
+        if not self.coordinator.data:
+            return None
+        return self.entity_description.value_fn(self.coordinator.data)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self.entity_description.extra_attrs_fn is None or not self.coordinator.data:
             return None
         return self.entity_description.extra_attrs_fn(self.coordinator.data)

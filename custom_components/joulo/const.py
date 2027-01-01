@@ -32,4 +32,7 @@ SESSIONS_IDLE_SCAN_INTERVAL: Final = 3600
 # session per charger" for the number of chargers a single account realistically has.
 SESSIONS_POLL_LIMIT: Final = 50
 
+# First ERE compliance year the Joulo API can return (GET /ere-position?year=...).
+FIRST_ERE_YEAR: Final = 2026
+
 MANUFACTURER: Final = "Joulo"

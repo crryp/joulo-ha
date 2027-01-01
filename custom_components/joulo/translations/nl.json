@@ -144,12 +144,52 @@
       },
       "ere_current_quarter_realized": {
         "name": "ERE huidig kwartaal gerealiseerde opbrengst"
+      },
+      "ere_selected_year_paid": {
+        "name": "ERE gekozen jaar uitbetaald"
+      },
+      "ere_selected_year_payable": {
+        "name": "ERE gekozen jaar nog te ontvangen"
+      },
+      "ere_selected_year_reserved": {
+        "name": "ERE gekozen jaar gereserveerd"
+      },
+      "ere_selected_year_unsold": {
+        "name": "ERE gekozen jaar nog te verkopen"
+      },
+      "ere_selected_year_pending": {
+        "name": "ERE gekozen jaar in controle"
+      },
+      "ere_selected_year_expected": {
+        "name": "ERE gekozen jaar verwachte opbrengst"
+      },
+      "ere_selected_year_avg_price": {
+        "name": "ERE gekozen jaar gemiddelde prijs"
+      },
+      "ere_selected_year_fee_pct": {
+        "name": "ERE gekozen jaar platformkosten"
+      },
+      "ere_selected_year_energy": {
+        "name": "ERE gekozen jaar energie"
+      },
+      "ere_selected_year_credits": {
+        "name": "ERE gekozen jaar credits"
       }
     },
     "binary_sensor": {
       "is_charging": {
         "name": "Aan het laden"
       }
+    },
+    "select": {
+      "ere_year": {
+        "name": "ERE jaar"
+      }
+    }
+  },
+  "exceptions": {
+    "year_fetch_failed": {
+      "message": "De ERE-cijfers van {year} konden niet bij Joulo worden opgehaald. De keuze is niet gewijzigd."
     }
   }
 }
