@@ -36,13 +36,17 @@
   "options": {
     "step": {
       "init": {
-        "title": "Joulo pollingintervallen",
-        "description": "Stel in hoe vaak elk Joulo-eindpunt wordt uitgelezen. Lagere waarden geven actuelere gegevens, maar zorgen voor meer API-aanroepen.",
+        "title": "Joulo-opties",
+        "description": "Kies eventueel je P1-meter om te zien voor hoeveel kWh je nog ERE's kunt inboeken. De intervallen bepalen hoe vaak elk Joulo-eindpunt wordt uitgelezen: lagere waarden geven actuelere gegevens, maar zorgen voor meer API-aanroepen.",
         "data": {
+          "grid_import_sensor": "P1-meter: totale import van het net (optioneel)",
           "chargers_scan_interval": "Pollinginterval laadpalen",
           "energy_scan_interval": "Pollinginterval energie",
           "ere_position_scan_interval": "Pollinginterval ERE-positie",
           "sessions_scan_interval": "Pollinginterval sessies"
+        },
+        "data_description": {
+          "grid_import_sensor": "De sensor met de totale import in kWh (dal en normaal samen), dus niet de teruglevering of de import per dag. Je kunt niet meer kWh inboeken dan je dat jaar van het net hebt gehaald."
         }
       }
     }
@@ -174,6 +178,12 @@
       },
       "ere_selected_year_credits": {
         "name": "ERE gekozen jaar credits"
+      },
+      "ere_selected_year_grid_import": {
+        "name": "ERE gekozen jaar import van het net"
+      },
+      "ere_selected_year_claimable_left": {
+        "name": "ERE gekozen jaar nog in te boeken"
       }
     },
     "binary_sensor": {

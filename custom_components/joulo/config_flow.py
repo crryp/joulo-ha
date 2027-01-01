@@ -7,6 +7,8 @@ from collections.abc import Mapping
 from typing import Any
 
 import voluptuous as vol
+from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
+from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.config_entries import (
     SOURCE_REAUTH,
     SOURCE_RECONFIGURE,
@@ -18,6 +20,9 @@ from homeassistant.config_entries import (
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    EntityFilterSelectorConfig,
+    EntitySelector,
+    EntitySelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -29,6 +34,7 @@ from .const import (
     CONF_CHARGERS_SCAN_INTERVAL,
     CONF_ENERGY_SCAN_INTERVAL,
     CONF_ERE_POSITION_SCAN_INTERVAL,
+    CONF_GRID_IMPORT_SENSOR,
     CONF_SESSIONS_SCAN_INTERVAL,
     DEFAULT_CHARGERS_SCAN_INTERVAL,
     DEFAULT_ENERGY_SCAN_INTERVAL,
@@ -153,7 +159,7 @@ def _scan_interval_selector(minimum: int) -> NumberSelector:
 
 
 class JouloOptionsFlow(OptionsFlow):
-    """Let the user tune per-endpoint polling intervals after setup."""
+    """Let the user pick a P1 meter and tune the polling intervals after setup."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -165,6 +171,20 @@ class JouloOptionsFlow(OptionsFlow):
         options = self.config_entry.options
         schema = vol.Schema(
             {
+                # suggested_value instead of default, so the field can be cleared.
+                vol.Optional(
+                    CONF_GRID_IMPORT_SENSOR,
+                    description={
+                        "suggested_value": options.get(CONF_GRID_IMPORT_SENSOR)
+                    },
+                ): EntitySelector(
+                    EntitySelectorConfig(
+                        filter=EntityFilterSelectorConfig(
+                            domain=SENSOR_DOMAIN,
+                            device_class=SensorDeviceClass.ENERGY,
+                        )
+                    )
+                ),
                 vol.Optional(
                     CONF_CHARGERS_SCAN_INTERVAL,
                     default=options.get(

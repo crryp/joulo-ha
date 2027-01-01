@@ -2,6 +2,20 @@
 
 All notable changes to this integration are documented in this file.
 
+## [1.5.0] - 2027-01-01
+
+Everything new is optional. Without a P1 meter chosen, nothing changes.
+
+### Added
+
+- Choose your P1 meter's total import sensor under Configure to see how many kWh you can
+  still claim ERE for: a year's ERE can't be claimed for more kWh than were taken from the
+  grid that year. Feed-in isn't subtracted.
+- Two sensors for it that follow the selected year: `ere_selected_year_grid_import` (the
+  maximum) and `ere_selected_year_claimable_left` (what's left of it). They use Home
+  Assistant's long-term statistics, so earlier years and a replaced meter work too.
+- The example dashboard card shows both, but only when a P1 meter is chosen.
+
 ## [1.4.1] - 2027-01-01
 
 README only: the integration itself works exactly the same as 1.4.0.

@@ -19,6 +19,7 @@ async def async_get_config_entry_diagnostics(
     runtime_data = entry.runtime_data
     return {
         "entry_data": async_redact_data(dict(entry.data), TO_REDACT),
+        "options": dict(entry.options),
         "chargers": runtime_data.chargers_coordinator.data,
         "energy": runtime_data.energy_coordinator.data,
         "ere_position": runtime_data.ere_position_coordinator.data,

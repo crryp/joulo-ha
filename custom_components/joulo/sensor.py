@@ -5,6 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
@@ -13,10 +14,12 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import UnitOfEnergy, UnitOfTime
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import JouloConfigEntry
+from .const import CONF_GRID_IMPORT_SENSOR, DOMAIN
 from .coordinator import JouloChargersCoordinator, JouloSessionsCoordinator
 from .entity import (
     JouloAccountEntity,
@@ -410,6 +413,42 @@ SELECTED_YEAR_SENSORS: tuple[JouloSelectedYearSensorDescription, ...] = (
 )
 
 
+def _grid_import(data: dict[str, Any]) -> float | None:
+    """Return the selected year's grid import: the most kWh ERE can be claimed for."""
+    return (data["grid_import"] or {}).get("kwh")
+
+
+def _claimable_left(data: dict[str, Any]) -> float | None:
+    """Return how many kWh still fit; below zero once more was charged than imported."""
+    if (grid_import := _grid_import(data)) is None:
+        return None
+    return round(grid_import - _sum_months(data, "kwh"), 2)
+
+
+# Only added when the user picked a P1 sensor in the options.
+GRID_IMPORT_SENSORS: tuple[JouloSelectedYearSensorDescription, ...] = (
+    JouloSelectedYearSensorDescription(
+        key="ere_selected_year_grid_import",
+        translation_key="ere_selected_year_grid_import",
+        device_class=SensorDeviceClass.ENERGY,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        value_fn=_grid_import,
+        extra_attrs_fn=lambda data: {
+            "year": data["year"],
+            "measured_since": (data["grid_import"] or {}).get("measured_since"),
+        },
+    ),
+    JouloSelectedYearSensorDescription(
+        key="ere_selected_year_claimable_left",
+        translation_key="ere_selected_year_claimable_left",
+        device_class=SensorDeviceClass.ENERGY,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        value_fn=_claimable_left,
+        extra_attrs_fn=lambda data: {"year": data["year"]},
+    ),
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: JouloConfigEntry,
@@ -434,6 +473,22 @@ async def async_setup_entry(
         )
         for description in SELECTED_YEAR_SENSORS
     ]
+
+    if entry.options.get(CONF_GRID_IMPORT_SENSOR):
+        entities += [
+            JouloSelectedYearSensor(
+                runtime_data.selected_year_coordinator, entry, description
+            )
+            for description in GRID_IMPORT_SENSORS
+        ]
+    else:
+        # Don't leave them behind as unavailable after the P1 sensor was cleared.
+        registry = er.async_get(hass)
+        for description in GRID_IMPORT_SENSORS:
+            if entity_id := registry.async_get_entity_id(
+                SENSOR_DOMAIN, DOMAIN, f"{entry.entry_id}_{description.key}"
+            ):
+                registry.async_remove(entity_id)
 
     known_charger_ids: set[str] = set()
 

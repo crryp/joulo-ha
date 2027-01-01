@@ -36,13 +36,17 @@
   "options": {
     "step": {
       "init": {
-        "title": "Joulo polling intervals",
-        "description": "Tune how often each Joulo endpoint is polled. Lower values give fresher data at the cost of more API calls.",
+        "title": "Joulo options",
+        "description": "Optionally pick your P1 meter to see how many kWh you can still claim ERE for. The intervals set how often each Joulo endpoint is polled: lower values give fresher data at the cost of more API calls.",
         "data": {
+          "grid_import_sensor": "P1 meter: total grid import (optional)",
           "chargers_scan_interval": "Chargers poll interval",
           "energy_scan_interval": "Energy poll interval",
           "ere_position_scan_interval": "ERE position poll interval",
           "sessions_scan_interval": "Sessions poll interval"
+        },
+        "data_description": {
+          "grid_import_sensor": "The sensor with the total import in kWh (peak and off-peak together), not the export or the daily import. ERE can't be claimed for more kWh than you took from the grid that year."
         }
       }
     }
@@ -174,6 +178,12 @@
       },
       "ere_selected_year_credits": {
         "name": "ERE selected year credits"
+      },
+      "ere_selected_year_grid_import": {
+        "name": "ERE selected year grid import"
+      },
+      "ere_selected_year_claimable_left": {
+        "name": "ERE selected year claimable energy left"
       }
     },
     "binary_sensor": {

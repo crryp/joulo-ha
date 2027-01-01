@@ -101,6 +101,8 @@ Selected ERE year (same "Joulo account" device), for looking back at earlier yea
 | `sensor.joulo_ere_selected_year_fee_pct` | `GET /ere-position?year=` | 1h |
 | `sensor.joulo_ere_selected_year_energy` | `GET /energy?from=&to=` | 1h |
 | `sensor.joulo_ere_selected_year_credits` | `GET /energy?from=&to=` | 1h |
+| `sensor.joulo_ere_selected_year_grid_import` (optional) | your own P1 meter | 1h |
+| `sensor.joulo_ere_selected_year_claimable_left` (optional) | your own P1 meter + `GET /energy?from=&to=` | 1h |
 
 Pick a year in `select.joulo_ere_year` (2026 and up) and the `ere_selected_year_*`
 sensors switch to it. Every other sensor is unaffected. An earlier year keeps being
@@ -129,6 +131,31 @@ extra state attribute.
 
 New chargers added in the Joulo dashboard appear automatically on the next poll,
 no reload required.
+
+## P1 meter: how many kWh can you still claim? (optional)
+
+ERE can't be claimed for more kWh than you took from the grid that year. What you feed
+back into the grid isn't subtracted. Import 3,000 kWh and charge 3,500 kWh, and 3,000 kWh
+count.
+
+To keep an eye on that, go to **Settings → Devices & services → Joulo → Configure** and
+pick the sensor with your P1 meter's **total import in kWh** (HomeWizard: "Energy import").
+Leave it empty and nothing changes. It adds two sensors that follow the selected year:
+
+- `ere_selected_year_grid_import`: what you imported that year, so the maximum.
+- `ere_selected_year_claimable_left`: that maximum minus what you charged. It starts low
+  in January and grows with your import. Below zero means you charged more than you
+  imported so far.
+
+Good to know:
+
+- The yearly total comes from Home Assistant's long-term statistics, so earlier years work
+  too if the P1 meter was already connected, and a replaced meter is no problem.
+- If the P1 meter was added during a year, that year's maximum is too low. The
+  `measured_since` attribute then shows the date it starts.
+- Pick the total, not a daily sensor or a single tariff. If your meter only has separate
+  tariff sensors, add them up first with a "Combine the state of several sensors" helper.
+- It's your own reading, for information only: nothing is sent to Joulo.
 
 ## Example dashboard
 
@@ -219,6 +246,34 @@ card:
           icon_color: green
           content: >-
             {{ states(entity) | round(3) ~ ' EUR/ERE' if has_value(entity) else '–' }}
+    # Only shows up when a P1 meter is chosen in the integration's options.
+    - type: conditional
+      conditions:
+        - condition: state
+          entity: sensor.joulo_account_ere_gekozen_jaar_nog_in_te_boeken
+          state_not:
+            - unavailable
+            - unknown
+      card:
+        type: custom:mushroom-template-card
+        entity: sensor.joulo_account_ere_gekozen_jaar_nog_in_te_boeken
+        icon: mdi:transmission-tower-import
+        icon_color: "{{ 'red' if states(entity) | float(0) < 0 else 'green' }}"
+        primary: >-
+          {% set left = states(entity) | float(0) %}
+          {% set kwh = '{:,.0f}'.format(left | abs) | replace(',', '.') %}
+          {{ 'Nog ' ~ kwh ~ ' kWh in te boeken' if left >= 0 else kwh ~ ' kWh meer geladen dan import' }}
+        secondary: >-
+          van {{ '{:,.0f}'.format(states('sensor.joulo_account_ere_gekozen_jaar_import_van_het_net') | float(0)) | replace(',', '.') }} kWh import van het net
+        tap_action:
+          action: more-info
+        card_mod:
+          style: |
+            ha-card {
+              background: transparent;
+              border: none;
+              box-shadow: none;
+            }
     - type: grid
       columns: 2
       square: false
@@ -431,6 +486,34 @@ card:
           icon_color: green
           content: >-
             {{ states(entity) | round(3) ~ ' EUR/ERE' if has_value(entity) else '–' }}
+    # Only shows up when a P1 meter is chosen in the integration's options.
+    - type: conditional
+      conditions:
+        - condition: state
+          entity: sensor.joulo_account_ere_selected_year_claimable_energy_left
+          state_not:
+            - unavailable
+            - unknown
+      card:
+        type: custom:mushroom-template-card
+        entity: sensor.joulo_account_ere_selected_year_claimable_energy_left
+        icon: mdi:transmission-tower-import
+        icon_color: "{{ 'red' if states(entity) | float(0) < 0 else 'green' }}"
+        primary: >-
+          {% set left = states(entity) | float(0) %}
+          {% set kwh = '{:,.0f}'.format(left | abs) %}
+          {{ kwh ~ ' kWh left to claim' if left >= 0 else kwh ~ ' kWh charged above import' }}
+        secondary: >-
+          of {{ '{:,.0f}'.format(states('sensor.joulo_account_ere_selected_year_grid_import') | float(0)) }} kWh imported from the grid
+        tap_action:
+          action: more-info
+        card_mod:
+          style: |
+            ha-card {
+              background: transparent;
+              border: none;
+              box-shadow: none;
+            }
     - type: grid
       columns: 2
       square: false

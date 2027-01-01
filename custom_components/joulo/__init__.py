@@ -6,8 +6,10 @@ from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_entity_registry_updated_event
 
 from .api import JouloApiClient
 from .const import (
@@ -15,6 +17,7 @@ from .const import (
     CONF_CHARGERS_SCAN_INTERVAL,
     CONF_ENERGY_SCAN_INTERVAL,
     CONF_ERE_POSITION_SCAN_INTERVAL,
+    CONF_GRID_IMPORT_SENSOR,
     CONF_SESSIONS_SCAN_INTERVAL,
     DEFAULT_CHARGERS_SCAN_INTERVAL,
     DEFAULT_ENERGY_SCAN_INTERVAL,
@@ -128,6 +131,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: JouloConfigEntry) -> boo
         client,
         ere_position_coordinator,
         ere_position_coordinator.update_interval,
+        entry.options.get(CONF_GRID_IMPORT_SENSOR),
     )
     # Deliberately not async_config_entry_first_refresh: that would fail the
     # whole setup when only the selected-year data can't be fetched.
@@ -149,8 +153,33 @@ async def async_setup_entry(hass: HomeAssistant, entry: JouloConfigEntry) -> boo
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
+    _async_follow_grid_import_sensor(hass, entry)
 
     return True
+
+
+@callback
+def _async_follow_grid_import_sensor(
+    hass: HomeAssistant, entry: JouloConfigEntry
+) -> None:
+    """Keep pointing at the chosen P1 sensor when the user renames its entity ID."""
+    if not (sensor := entry.options.get(CONF_GRID_IMPORT_SENSOR)):
+        return
+
+    @callback
+    def _handle_registry_update(
+        event: Event[er.EventEntityRegistryUpdatedData],
+    ) -> None:
+        data = event.data
+        if data["action"] == "update" and "entity_id" in data["changes"]:
+            hass.config_entries.async_update_entry(
+                entry,
+                options={**entry.options, CONF_GRID_IMPORT_SENSOR: data["entity_id"]},
+            )
+
+    entry.async_on_unload(
+        async_track_entity_registry_updated_event(hass, sensor, _handle_registry_update)
+    )
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: JouloConfigEntry) -> bool:

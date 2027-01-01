@@ -12,6 +12,10 @@ CONF_ENERGY_SCAN_INTERVAL: Final = "energy_scan_interval"
 CONF_ERE_POSITION_SCAN_INTERVAL: Final = "ere_position_scan_interval"
 CONF_SESSIONS_SCAN_INTERVAL: Final = "sessions_scan_interval"
 
+# Optional: the P1 meter's total grid import. A year's ERE can't be claimed for
+# more kWh than were taken from the grid in that year; feed-in doesn't count.
+CONF_GRID_IMPORT_SENSOR: Final = "grid_import_sensor"
+
 # Default polling intervals (seconds), as recommended by Joulo's own Home
 # Assistant guide (https://developer.joulo.nl/guides/home-assistant).
 # Configurable per-entry via the options flow; these are just the defaults.

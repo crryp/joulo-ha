@@ -13,6 +13,7 @@ from homeassistant.util import dt as dt_util
 
 from .api import JouloApiClient, JouloApiError, JouloAuthError
 from .const import DOMAIN, FIRST_ERE_YEAR, SESSIONS_POLL_LIMIT
+from .grid_import import async_get_grid_import
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -156,6 +157,7 @@ class JouloSelectedYearCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         client: JouloApiClient,
         ere_position_coordinator: JouloErePositionCoordinator,
         update_interval: timedelta,
+        grid_import_sensor: str | None = None,
     ) -> None:
         super().__init__(
             hass,
@@ -165,6 +167,7 @@ class JouloSelectedYearCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self._client = client
         self._ere_position_coordinator = ere_position_coordinator
+        self._grid_import_sensor = grid_import_sensor
         self._select_lock = asyncio.Lock()
         self._known_current_year = self.current_year
         # None follows the current year, also across New Year.
@@ -239,4 +242,26 @@ class JouloSelectedYearCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ),
             key=lambda month: month["month"],
         )
-        return {"year": year, "position": position, "months": months}
+        return {
+            "year": year,
+            "position": position,
+            "months": months,
+            "grid_import": await self._async_fetch_grid_import(year),
+        }
+
+    async def _async_fetch_grid_import(self, year: int) -> dict[str, Any] | None:
+        """Read the year's grid import; a problem here must not hide Joulo's figures."""
+        if self._grid_import_sensor is None:
+            return None
+        try:
+            return await async_get_grid_import(
+                self.hass, self._grid_import_sensor, year
+            )
+        except Exception:
+            _LOGGER.warning(
+                "Could not read the %s statistics of %s",
+                year,
+                self._grid_import_sensor,
+                exc_info=True,
+            )
+            return None
